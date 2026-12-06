@@ -18,6 +18,7 @@ Exit code 0 = all checks pass. Any failure is a build bug — fix the
 build, never weaken the check.
 """
 
+import base64
 import csv
 import hashlib
 import json
@@ -27,6 +28,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 from collections import defaultdict
 from pathlib import Path
 
@@ -74,6 +76,29 @@ def fmt_ints(text):
         n = int(m.group(0))
         return m.group(0) if 2000 <= n <= 2099 else f"{n:,}"
     return re.sub(r"\b\d{4,}\b", repl, text)
+
+
+def pdf_text(path):
+    """Extract the text of the one-page reportlab PDF with the
+    standard library only: reportlab writes a single content
+    stream filtered ASCII85 + Flate. Falls back to plain Flate,
+    then to the raw stream bytes, so a change of filter still
+    yields text (or an empty string, which fails loudly)."""
+    data = path.read_bytes()
+    texts = []
+    for m in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S):
+        raw = m.group(1).strip()
+        for decode in (
+                lambda b: zlib.decompress(
+                    base64.a85decode(b, adobe=True)),
+                zlib.decompress,
+                lambda b: b):
+            try:
+                texts.append(decode(raw).decode("latin-1"))
+                break
+            except Exception:
+                continue
+    return "\n".join(texts)
 
 
 def main():
@@ -742,11 +767,39 @@ def main():
                "77.68%", "23.61%", "83.09%", "24,840", "20,640",
                "44.36%", "13.71%", "26.86%", "22.02%", "17.36%",
                "1.53%", "12.24%", "8.28%", "550", "125 words",
-               "57 seconds"]
+               "57 seconds",
+               # every other number the README Key-numbers table
+               # states (monthly nets, shares, splits, discount
+               # bills) — each must appear in BOTH files.
+               "21.80%", "991,350", "1,209,670", "1,192,770",
+               "1,399,860", "1,743,820", "40.60%", "36.97%",
+               "19.61%", "30.70%", "28.17%", "28.39%", "22.32%",
+               "52,710", "720,180", "620,980", "2,627,200",
+               "2,410,760", "3,474,800", "3,164,160", "1,678,390",
+               "2,430,000", "1,523", "224 orders", "35%", "20%",
+               "1.40%"]
+    # Numbers stated only in findings.md (technique write-up detail:
+    # quarterly profits, quarterly AOVs, per-product shares/nets,
+    # the Stationery/Online splits) — pinned here, not in README.
+    findings_only = ["1,294,340", "1,576,470", "16,555.07",
+                     "14,969.62", "1,585.45", "68.29%", "18.19%",
+                     "14.35%", "8.58%", "8.17%", "1,556,350",
+                     "1,228,150", "734,160", "699,400", "656,550",
+                     "562,500", "450,240", "13.49%", "40.73%",
+                     "0.24%", "45,480", "100.00%", "36.71%",
+                     "220 orders", "330 orders", "138 lines"]
+    # Numbers stated only in the README (the April discount bill).
+    readme_only = ["261,540"]
     for label, text in [("findings.md", findings),
                         ("README.md", readme)]:
         for needle in needles:
             check(f"{label} contains {needle!r}", needle in text)
+    for needle in findings_only:
+        check(f"findings.md contains {needle!r}", needle in findings)
+    for needle in readme_only:
+        check(f"README.md contains {needle!r}", needle in readme)
+    for label, text in [("findings.md", findings),
+                        ("README.md", readme)]:
         check(f"{label} never claims real client work",
               "real client" not in text.lower()
               or "never claimed as real client work" in text.lower())
@@ -803,6 +856,19 @@ def main():
         check("one-pager PDF is exactly 1 page",
               len(re.findall(rb"/Type\s*/Page[^s]", data)) == 1,
               f"found {len(re.findall(rb'/Type\s*/Page[^s]', data))}")
+        # The README promises the PDF text is compared, not just the
+        # PDF structure — so read the text (stdlib only, see
+        # pdf_text) and pin every headline number in it.
+        pdftext = pdf_text(pdf)
+        check("one-pager PDF text extraction found the content",
+              len(pdftext) > 500, f"got {len(pdftext)} chars")
+        for needle in ["8,558,310", "5,164,520", "52.18%", "645,700",
+                       "2,020,840", "38.14%", "30.53%", "41.13%",
+                       "2.82%", "13.71%", "9,331,200", "772,890",
+                       "2,870,810", "550 orders", "1,023 order lines",
+                       "21.8"]:
+            check(f"one-pager PDF text contains {needle!r}",
+                  needle in pdftext)
 
     # ================= generator determinism =================
     with tempfile.TemporaryDirectory() as td:
@@ -852,9 +918,14 @@ def main():
               and (OUT / "executive_summary_one_pager.pdf").exists())
 
     # ================= repo furniture =================
+    req = (ROOT / "requirements.txt").read_text()
     check("requirements.txt names matplotlib + reportlab",
-          "matplotlib" in (ROOT / "requirements.txt").read_text()
-          and "reportlab" in (ROOT / "requirements.txt").read_text())
+          "matplotlib" in req and "reportlab" in req)
+    check("requirements.txt pins matplotlib==3.8.4 (3.6.3 has no "
+          "Python 3.12 wheel)",
+          "matplotlib==3.8.4" in req)
+    check("requirements.txt pins reportlab to the proven version",
+          "reportlab==5.1.3" in req)
     check(".gitignore excludes *.db",
           "*.db" in (ROOT / ".gitignore").read_text())
     check("data/README.md exists", (ROOT / "data" / "README.md").exists())
@@ -871,6 +942,14 @@ def main():
           (OUT / "findings.md").stat().st_size > 5_000)
     check("README.md exists and is substantial",
           (ROOT / "README.md").stat().st_size > 5_000)
+
+    # Self-count: the README states the exact suite size, and this
+    # check — which runs last — pins it, so the claim can never
+    # drift silently again. PASSED here is every other check, so
+    # the suite total is PASSED + 1 (this check itself).
+    check("README states the exact check count",
+          f"{PASSED + 1} checks" in readme,
+          f"README should state '{PASSED + 1} checks'")
 
     print(f"{PASSED} checks passed, {len(FAILED)} failed")
     if FAILED:
@@ -891,4 +970,24 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # A missing or unreadable input file is a FAILED check, not a
+    # traceback: report it cleanly and exit non-zero (mini22
+    # pattern). The stale test_results.json is also overwritten so
+    # it never claims a pass that did not run.
+    try:
+        main()
+    except (OSError, csv.Error, json.JSONDecodeError) as exc:
+        print(f"CHECKS ABORTED: {type(exc).__name__}: {exc}")
+        print("0 checks passed, 1 failed")
+        print("FAILURES:")
+        print(f" - inputs unreadable :: {exc}")
+        try:
+            (OUT / "test_results.json").write_text(json.dumps({
+                "checks_passed": 0,
+                "checks_failed": 1,
+                "failed": [f"inputs unreadable :: {exc}"],
+                "total": 1,
+            }, indent=2) + "\n")
+        except OSError:
+            pass
+        sys.exit(1)

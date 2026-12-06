@@ -1,5 +1,10 @@
 # Mini #25 — Data Storytelling & Executive Summary Pack
 # Standard library + matplotlib + reportlab (chart + one-page PDF).
 
-matplotlib
-reportlab
+# matplotlib 3.8.4: 3.6.3 has no Python 3.12 wheel, so a pinned
+# 3.6.3 breaks a fresh install outright; 3.8.4 is the proven pin
+# (clean-venv rebuild, Python 3.12).
+matplotlib==3.8.4
+# reportlab pinned to the version proven in the same clean-venv
+# rebuild, so the one-page PDF renders identically.
+reportlab==5.1.3

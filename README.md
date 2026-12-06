@@ -61,7 +61,7 @@ what should we do?"
 | `data/raw/customers_SAMPLE.csv` | 60 fictional customers, 12 cities |
 | `data/raw/orders_SAMPLE.csv` | 550 orders, Jan–Jun 2026, with discount_pct |
 | `data/raw/order_items_SAMPLE.csv` | 1,023 order lines |
-| `data/demo.db` | SQLite database, rebuilt by `src/build.py` (not uploaded to GitHub) |
+| `data/demo.db` | SQLite database, generated locally by `src/build.py` — not in the repo, never uploaded |
 | `data/README.md` | Data dictionary + the planted story + totals |
 | `src/generate_data.py` | Regenerates all SAMPLE CSVs (fixed seed 20261125) |
 | `src/build.py` | Builds the DB, runs all 10 queries, draws the chart, renders the one-pager (MD + PDF) + summary.json |
@@ -97,7 +97,7 @@ what should we do?"
 | Top 5 / rest | PKR 6,648,060 (77.68%) / PKR 1,910,250 (22.32%) |
 | Average order value | PKR 15,561 overall · PKR 16,753 full-price · PKR 13,772 discounted |
 | The 60-second brief | 8 lines, 125 words, ~57 seconds |
-| Checks | see `python3 src/checks.py` |
+| Checks | 420 checks — see `python3 src/checks.py` |
 
 ## The 10 techniques
 
@@ -160,7 +160,7 @@ what should we do?"
 | Top / weakest channel | Online PKR 3,520,350 (41.13%) / In-Store PKR 2,410,760 |
 | AOV split | PKR 16,753 full-price vs PKR 13,772 discounted |
 | Brief | 125 words, ~57 seconds |
-| Checks | see `python3 src/checks.py` |
+| Checks | 420 checks — see `python3 src/checks.py` |
 
 Verification: `python3 src/checks.py` — every headline number is
 recomputed from the raw CSVs with the standard library only (no

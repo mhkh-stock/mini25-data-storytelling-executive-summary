@@ -8,7 +8,7 @@
 -- same aggregates as techniques 1–8, so nothing in the brief is
 -- said that the pack cannot prove. Percentages are spelled out
 -- ("52.18 percent") because a brief is meant to be read aloud.
--- Total: about 130 words — a minute at normal speaking pace.
+-- Total: 125 words, about 57 seconds — a minute at normal speaking pace.
 --
 -- QUERY: one scalar CTE holds every number the script needs; the
 -- final SELECT emits the eight spoken lines in order, with an
