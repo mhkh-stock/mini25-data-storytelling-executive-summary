@@ -947,6 +947,10 @@ def main():
     # check — which runs last — pins it, so the claim can never
     # drift silently again. PASSED here is every other check, so
     # the suite total is PASSED + 1 (this check itself).
+    # regression: chart month labels are derived from the data
+    # (a 7th month used to crash the chart with a shape mismatch)
+    check("build.py derives chart month labels from row months",
+          "calendar.month_abbr" in (ROOT / "src" / "build.py").read_text())
     check("README states the exact check count",
           f"{PASSED + 1} checks" in readme,
           f"README should state '{PASSED + 1} checks'")

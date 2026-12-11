@@ -118,7 +118,7 @@ SELECT
     1 AS trap_no,
     'Cherry-picked month' AS trap,
     'Revenue jumped ' || best_mom || '% in '
-        || CASE best_month WHEN '2026-05' THEN 'May' END
+        || CASE substr(best_month, 6, 2) WHEN '01' THEN 'January' WHEN '02' THEN 'February' WHEN '03' THEN 'March' WHEN '04' THEN 'April' WHEN '05' THEN 'May' WHEN '06' THEN 'June' WHEN '07' THEN 'July' WHEN '08' THEN 'August' WHEN '09' THEN 'September' WHEN '10' THEN 'October' WHEN '11' THEN 'November' WHEN '12' THEN 'December' END
         || ' — our best month ever.' AS misleading_claim,
     'May is the promo peak, picked because it is the biggest; '
         || 'April rose only ' || apr_mom || '% and June fell '
@@ -134,7 +134,7 @@ SELECT
     2,
     'Percent without a base',
     'Stationery revenue grew ' || st_mom_pct || '% in '
-        || CASE st_month WHEN '2026-04' THEN 'April' END || '!',
+        || CASE substr(st_month, 6, 2) WHEN '01' THEN 'January' WHEN '02' THEN 'February' WHEN '03' THEN 'March' WHEN '04' THEN 'April' WHEN '05' THEN 'May' WHEN '06' THEN 'June' WHEN '07' THEN 'July' WHEN '08' THEN 'August' WHEN '09' THEN 'September' WHEN '10' THEN 'October' WHEN '11' THEN 'November' WHEN '12' THEN 'December' END || '!',
     'The base was PKR ' || st_base || ' — the rise is PKR '
         || (st_net - st_base) || ', about '
         || ROUND((st_net - st_base) * 100.0 / total_net, 2)

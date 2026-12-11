@@ -90,7 +90,8 @@ def build_chart(t06_rows, takeaway):
     import matplotlib.pyplot as plt
 
     months = [r[0] for r in t06_rows]
-    labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+    import calendar
+    labels = [calendar.month_abbr[int(r[0][5:7])] for r in t06_rows]
     net = [r[4] for r in t06_rows]
     margin = [r[5] for r in t06_rows]
     fig, ax = plt.subplots(figsize=(10, 5.2))
@@ -262,9 +263,9 @@ def main():
     monthly_net = {r[0]: r[4] for r in t06}
     monthly_margin = {r[0]: r[5] for r in t06}
     peak_month = max(monthly_net, key=monthly_net.get)
-    month_names = {"2026-01": "January", "2026-02": "February",
-                   "2026-03": "March", "2026-04": "April",
-                   "2026-05": "May", "2026-06": "June"}
+    import calendar
+    month_names = {m: calendar.month_name[int(m[5:7])]
+                   for m in monthly_net}
     # Apr–May discount bill, from the monthly table via a direct query
     promo_discount = con.execute(
         """SELECT SUM(gross_pkr - net_pkr) FROM (

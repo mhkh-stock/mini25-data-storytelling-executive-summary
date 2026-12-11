@@ -97,7 +97,7 @@ what should we do?"
 | Top 5 / rest | PKR 6,648,060 (77.68%) / PKR 1,910,250 (22.32%) |
 | Average order value | PKR 15,561 overall · PKR 16,753 full-price · PKR 13,772 discounted |
 | The 60-second brief | 8 lines, 125 words, ~57 seconds |
-| Checks | 420 checks — see `python3 src/checks.py` |
+| Checks | 421 checks — see `python3 src/checks.py` |
 
 ## The 10 techniques
 
@@ -160,7 +160,7 @@ what should we do?"
 | Top / weakest channel | Online PKR 3,520,350 (41.13%) / In-Store PKR 2,410,760 |
 | AOV split | PKR 16,753 full-price vs PKR 13,772 discounted |
 | Brief | 125 words, ~57 seconds |
-| Checks | 420 checks — see `python3 src/checks.py` |
+| Checks | 421 checks — see `python3 src/checks.py` |
 
 Verification: `python3 src/checks.py` — every headline number is
 recomputed from the raw CSVs with the standard library only (no
