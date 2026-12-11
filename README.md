@@ -1,6 +1,6 @@
 # Mini #25 — Data Storytelling & Executive Summary Pack
 
-**Status:** built, verified locally — publish pending
+**Status:** built, verified and published on GitHub.
 
 **SAMPLE / DEMO data only.** Fictional store, fictional sales,
 fictional numbers. Never claimed as real client work.
