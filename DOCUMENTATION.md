@@ -624,7 +624,7 @@ error here.
 The README also carries two status lines that disagree. The top says the pack is built,
 verified, and published on GitHub. The bottom section still says not published yet, built
 and verified locally on 25 Nov 2026. The top line is the current one. The bottom line is
-stale. I record it here rather than quietly rewriting history in a documentation pass.
+stale. I record it here rather than quietly rewriting history in a documentation pass. (Resolved 26 Dec 2026 testing cycle: README Published line now gives the GitHub URL.)
 
 `outputs/findings.md` is hand-written. The build does not regenerate it. Delete every output
 and rebuild, and findings does not come back. The checks then stop with a clear file-not-

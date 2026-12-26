@@ -225,4 +225,4 @@ and the generator re-run is byte-compared for determinism (see
 
 ## Published
 
-Not published yet — built and verified locally 25 Nov 2026.
+Published on GitHub: https://github.com/mhkh-stock/mini25-data-storytelling-executive-summary (built and verified locally 25 Nov 2026).
